@@ -1,0 +1,34 @@
+{
+  "idioma": "es",
+  "nombre": "La Doble",
+  "descripcion": "La Doble: dos carnes a la plancha, cheddar en las dos y pan brioche. Pídela por WhatsApp.",
+  "titular": "DOBLE",
+  "frase": "Dos carnes. Queso en las dos.",
+  "precio": "$8",
+  "boton_corto": "Pedir la mía",
+  "fondo": "#ffc400",
+  "tinta": "#1d0d06",
+  "forma": "rombo",
+  "particulas": "chispas",
+  "cifra": { "desde": 0, "hasta": 200, "paso": 5, "unidad": "g", "antes": "Tienes hambre", "despues": "Tenías" },
+  "capas": [
+    { "imagen": "capa-1.webp", "titulo": "Pan brioche", "texto": "Suave por dentro, tostado por fuera.", "x": 51, "y": 0, "ancho": 889 },
+    { "imagen": "capa-2.webp", "titulo": "Lo fresco", "texto": "Tomate, cebolla y lechuga.", "x": 0, "y": 215, "ancho": 1000 },
+    { "imagen": "capa-3.webp", "titulo": "Carne uno", "texto": "Borde crujiente, cheddar derretido.", "x": 34, "y": 390, "ancho": 911 },
+    { "imagen": "capa-4.webp", "titulo": "Carne dos", "texto": "Porque una no alcanza.", "x": 34, "y": 535, "ancho": 911 },
+    { "imagen": "capa-5.webp", "titulo": "La salsa", "texto": "Abajo, para que llegue al último bocado.", "x": 44, "y": 670, "ancho": 902 }
+  ],
+  "momento": {
+    "imagen": "fuego.webp",
+    "alt": "Dos carnes con cheddar en la plancha, con llamas detrás",
+    "titular": ["Plancha", "a todo", "fuego"]
+  },
+  "compra": {
+    "titulo": "¿La quieres?",
+    "pregunta": "¿Cómo la pides?",
+    "opciones": ["Sola", "Con papas", "Con papas y bebida"],
+    "boton": "Pedir por WhatsApp",
+    "enlace": "",
+    "sin_enlace": "Es un ejemplo. Pon tu número en producto.json."
+  }
+}

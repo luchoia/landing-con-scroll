@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scarp Six. Thursday 07:00</title>
+<meta name="description" content="Scarp Six, a trail running shoe with 6 mm lugs for runners who like bad weather. On sale Thursday at 07:00, $165.">
+<meta name="theme-color" content="#f5f5f5">
+<link rel="icon" href="data:,">
+<style>
+/* Fuentes incrustadas (licencia OFL): Anton y Inter variable, subconjunto latino */
+@font-face{font-family:Anton;src:url(data:font/woff2;base64,%%ANTON%%) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,%%INTER%%) format("woff2");font-weight:500 700;font-display:swap}
+
+:root{--blanco:#ffffff;--gris:#f5f5f5;--tinta:#111111;--texto2:#707072;--linea:#e5e5e5;--margen:clamp(12px,1.7vw,32px)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--gris);color:var(--tinta);font:500 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.cifra,.precio,.anton{font:400 1em/.9 Anton,Impact,sans-serif;text-transform:uppercase}
+canvas,img,svg{display:block}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pildora{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--linea);color:var(--tinta);font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:background-color .2s,color .2s}
+.pildora.negra,.pildora[aria-pressed=true]{background:var(--tinta);color:var(--blanco)}
+.pildora:hover{background:#d8d8d8}
+.pildora.negra:hover,.pildora[aria-pressed=true]:hover{background:#333}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+
+/* La película: una sola escena fija. El scroll nativo mueve la línea de tiempo --------- */
+.peli{position:relative;height:calc((var(--largo) + 1)*100vh);height:calc((var(--largo) + 1)*100lvh)}
+.escena{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--gris);--barra:0px}
+@supports (height:100lvh){.escena{--barra:calc(100lvh - 100svh)}}
+.escena>*{position:absolute}
+.capa{inset:0;visibility:hidden}
+.ancla{position:absolute;left:0;width:1px;height:1px}
+#sola{inset:0;width:100%;height:100%;pointer-events:none}
+
+/* 1. Portada */
+.portada{inset:0;padding:var(--margen) var(--margen) 0;display:flex;flex-direction:column;height:calc(100% - var(--barra));container-type:size}
+.grip{--ancho:100cqw;--alto:min(100cqh - 112px,var(--ancho)/1.8);display:flex;justify-content:space-between;height:var(--alto);margin-block:auto 0}
+.grip>*{height:100%;flex:0 0 auto;width:min((var(--ancho) - var(--alto)*.465)/3,var(--alto)*.57);will-change:transform}
+.grip svg{fill:var(--tinta)}
+.grip .i{width:calc(var(--alto)*.375)}
+.franja{min-height:112px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding-block:16px}
+.franja .fila:last-child{justify-content:flex-end}
+.muestras{display:flex;gap:4px;border:0;padding:0;min-width:0}
+.muestras label{width:48px;height:48px;display:grid;place-items:center;cursor:pointer}
+.muestras i{width:32px;height:32px;border-radius:50%;background:var(--c);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.muestras label:active i{transform:scale(.82)}
+.muestras input{position:absolute;opacity:0}
+.muestras input:checked+i{box-shadow:0 0 0 4px var(--gris),0 0 0 7px var(--tinta)}
+.muestras input:focus-visible+i{outline:3px solid var(--tinta);outline-offset:10px}
+
+/* 2. Seis milímetros */
+.mm h2{position:absolute;left:var(--margen);top:calc(var(--margen) + 4px);font-size:min(17.5vw,31vh)}
+.mm h2 span{display:block}
+.mm b{font-weight:400;display:inline-block;min-width:.5em;text-align:center}
+
+/* 3. Zonas */
+.zonas h2{position:absolute;left:var(--margen);top:var(--margen);font-size:min(10.2vw,19vh,(100vw - 240px)/7.9)}
+.zonas .fila{position:absolute;left:calc(50% - var(--la)/2);width:var(--la);bottom:calc(var(--barra) + 116px);display:grid;grid-template-columns:25.4fr 23.5fr 21.9fr 29.2fr}
+.zonas .pildora{justify-self:start}
+.zonas p{position:absolute;left:calc(50% - var(--la)/2 + var(--la)*var(--desde,0));bottom:calc(var(--barra) + 44px);height:3em;max-width:36ch;text-wrap:pretty}
+#toque{inset:0;cursor:pointer;visibility:hidden}
+
+/* 4. El zapato completo */
+#nombre{left:0;top:50%;font-size:min(39vw,72vh);white-space:nowrap;visibility:hidden}
+#teni{left:0;top:0;width:1536px;height:1024px;transform-origin:0 0;visibility:hidden}
+#teni canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+.rotulo{left:0;top:0;visibility:hidden}
+.rotulo h3{font-size:clamp(22px,min(4.6vw,6.8vh),88px)}
+.rotulo p{margin-top:6px}
+
+/* 5. Tejido y tormenta */
+#tejido,#tormenta{left:0;top:0;width:1536px;height:1024px;transform-origin:0 0}
+#tejido{visibility:hidden}
+#cielo{inset:0;visibility:hidden}
+#cielo canvas{position:absolute}
+#lluvia{inset:0;width:100%;height:100%}
+.seco h2{position:absolute;left:var(--margen);bottom:calc(var(--barra) + var(--margen));font-size:min(11.5vw,21vh)}
+.clima{color:var(--blanco)}
+.clima h2{position:absolute;left:var(--margen);top:var(--margen);font-size:min(12.4vw,24vh)}
+.linea{display:block;overflow:hidden;padding-top:.04em}
+.linea>span{display:block}
+#cortina{inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+
+/* Botón de compra siempre a mano, desde que la portada sale de cuadro */
+#siempre{position:fixed;z-index:5;top:var(--margen);right:var(--margen);opacity:0;visibility:hidden;transform:translateY(-80px);transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .2s,visibility 0s .45s,background-color .2s,color .2s}
+#siempre.ver{opacity:1;visibility:visible;transform:none;transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .2s,background-color .2s,color .2s}
+
+/* 6. Compra: sube sobre la escena ya cubierta por la cortina */
+.salida{position:relative;z-index:2;margin-top:-100vh;margin-top:-100lvh;padding:clamp(48px,5vw,88px) var(--margen) clamp(40px,4vw,72px)}
+.salida h2{font-size:clamp(56px,6.6vw,140px)}
+.reloj{display:grid;grid-template-columns:repeat(4,1fr);margin-block:clamp(24px,2.6vw,48px) clamp(40px,4vw,72px)}
+.cifra{font-size:21.5vw;display:flex;height:.96em;overflow:hidden}
+.cifra b{font-weight:400;width:.5em;height:.96em;position:relative;text-align:center}
+.cifra i{position:absolute;inset:0;font-style:normal;line-height:.96em}
+.reloj p{margin-top:12px}
+.compra{display:grid;grid-template-columns:1.5fr 1fr;gap:24px clamp(24px,4vw,72px);align-items:end}
+.vitrina{position:relative;min-width:0}
+.precio{font-size:clamp(120px,27vw,520px);padding-bottom:16vw}
+#vitrina{position:absolute;left:0;bottom:-4%;width:100%;height:auto}
+.eleccion .muestras{margin:0 0 20px -8px}
+.tallas{border:0;padding:0;min-width:0}
+.tallas legend{font-weight:700;padding:0;margin-bottom:16px}
+.tallas div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tallas label{display:block;cursor:pointer}
+.tallas input{position:absolute;opacity:0}
+.tallas span{display:grid;place-items:center;min-height:48px;border-radius:999px;background:var(--linea);font-weight:700;transition:background-color .15s,color .15s}
+.tallas label:hover span{background:#d8d8d8}
+.tallas input:checked+span{background:var(--tinta);color:var(--blanco)}
+.tallas input:disabled+span{background:none;border:1px solid var(--linea);color:var(--texto2);font-weight:500;text-decoration:line-through;cursor:not-allowed}
+.tallas input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+.compra .pildora{width:100%;margin-top:16px;min-height:64px}
+.aviso{min-height:1.5em;margin-top:12px;color:var(--texto2)}
+
+footer{position:relative;z-index:2;background:var(--tinta);color:var(--blanco);display:flex;justify-content:space-between;gap:24px;padding:20px var(--margen)}
+footer a{color:inherit;text-underline-offset:4px}
+footer :focus-visible{outline-color:var(--blanco)}
+
+@media (max-height:500px) and (min-aspect-ratio:1/1){ .zonas .fila{bottom:calc(var(--barra) + 48px)} .zonas p{bottom:calc(var(--barra) + 12px);height:auto;max-width:none;white-space:nowrap;left:calc(50% - var(--la)/2)} }
+/* Pantallas verticales: GRIP en dos pisos, GR sobre IP */
+@media (max-aspect-ratio:1/1){
+  .grip{--alto:min(50cqh - 74px,var(--ancho));display:grid;grid-template-columns:auto auto;gap:8px 0;height:auto;margin-block:auto 0;justify-content:space-between}
+  .grip>*{height:var(--alto);width:calc((var(--ancho) - 8px)/2)}
+  .grip .i{width:calc(var(--alto)*.375);justify-self:center}
+  .franja{grid-template-columns:1fr auto;gap:8px 16px;padding-block:14px 16px}
+  .franja p{grid-column:1/-1}
+  .franja .fila{grid-area:2/1;flex-wrap:nowrap;justify-content:flex-start!important}
+  .franja .muestras{grid-area:2/2;gap:0}
+}
+@media (max-width:760px){
+  .franja .pildora{padding-inline:16px}
+  .franja{gap:8px 4px}
+  .franja .muestras{margin-right:-8px}
+  .franja .muestras label{width:44px}.franja .muestras i{width:26px;height:26px}
+  .mm h2{top:76px;font-size:25vw}
+  .zonas h2{top:76px;font-size:21vw}
+  .zonas .fila{left:var(--margen);width:auto;display:flex;flex-wrap:nowrap;gap:6px;bottom:calc(var(--barra) + 100px)}
+  .zonas .pildora{padding-inline:16px}
+  .zonas p{left:var(--margen);right:var(--margen);bottom:calc(var(--barra) + 32px)}
+  .rotulo p{margin-top:2px}
+  .seco h2{font-size:22vw}
+  .clima h2{top:76px;font-size:22vw}
+  .salida h2{font-size:21vw}
+  .compra{grid-template-columns:1fr;gap:28px}
+  .precio{font-size:47vw;padding-bottom:27vw}
+}
+@media (max-width:380px){ .franja .pildora,.zonas .pildora{padding-inline:11px} .franja .muestras label{width:42px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<main>
+
+<section class="peli" id="top" aria-label="Scarp Six">
+  <i class="ancla" id="lugs"></i>
+  <div class="escena" id="escena">
+
+    <h2 class="anton" id="nombre" aria-label="Scarp Six">Scarp Six</h2>
+
+    <div class="portada" id="portada">
+      <h1 class="grip" id="grip">
+        <span class="oculto">Grip</span>
+        <svg aria-hidden="true" viewBox="64 -1776 872 1792" preserveAspectRatio="none"><path transform="scale(1 -1)" d="M441 -16Q64 -16 64 524V1283Q64 1776 496 1776Q674 1776 769.0 1704.5Q864 1633 900.0 1496.0Q936 1359 936 1162H592V1318Q592 1375 576.5 1413.5Q561 1452 512 1452Q451 1452 431.5 1411.0Q412 1370 412 1321V468Q412 397 430.5 352.5Q449 308 503 308Q559 308 577.5 352.5Q596 397 596 470V721H502V1025H932V0H791L731 148Q639 -16 441 -16Z"/></svg>
+        <svg aria-hidden="true" viewBox="78 -1760 860 1760" preserveAspectRatio="none"><path transform="scale(1 -1)" d="M78 0V1760H618Q753 1760 822.0 1698.5Q891 1637 914.5 1526.5Q938 1416 938 1267Q938 1123 901.5 1037.0Q865 951 764 918Q847 901 880.5 835.5Q914 770 914 666V0H567V689Q567 766 535.5 784.5Q504 803 434 803V0ZM436 1108H521Q594 1108 594 1267Q594 1370 578.0 1402.0Q562 1434 518 1434H436Z"/></svg>
+        <span class="i" id="hueco"></span>
+        <svg aria-hidden="true" viewBox="78 -1760 856 1760" preserveAspectRatio="none"><path transform="scale(1 -1)" d="M78 0V1760H543Q689 1760 774.5 1695.0Q860 1630 897.0 1510.0Q934 1390 934 1224Q934 1064 903.0 945.5Q872 827 792.5 762.0Q713 697 567 697H424V0ZM424 1013H444Q542 1013 564.0 1068.0Q586 1123 586 1230Q586 1330 564.5 1384.5Q543 1439 463 1439H424Z"/></svg>
+      </h1>
+      <div class="franja" id="franja">
+        <p><strong>Scarp Six. 6 mm lugs for bad weather.</strong><br><span id="cuando">On sale Thursday at 07:00, $165.</span></p>
+        <fieldset class="muestras"><legend class="oculto">Shoe colour</legend>
+          <label style="--c:#ff4a1c"><input type="radio" name="color" value="#ff4a1c" aria-label="Clay" checked><i></i></label>
+          <label style="--c:#7f9a2f"><input type="radio" name="color" value="#7f9a2f" aria-label="Moss"><i></i></label>
+          <label style="--c:#6fb7d6"><input type="radio" name="color" value="#6fb7d6" aria-label="Ice"><i></i></label>
+        </fieldset>
+        <div class="fila"><a class="pildora negra" href="#drop">Pick a size</a><a class="pildora" href="#lugs">See it grip</a></div>
+      </div>
+    </div>
+
+    <canvas id="sola" role="img" aria-label="The sole of the Scarp Six, with chevron lugs and a woven plate"></canvas>
+
+    <div class="capa mm" id="mm"><h2 aria-label="With 0 mm you slide. With 6 mm you don't."><span aria-hidden="true"><b id="num">0</b> mm</span><span aria-hidden="true" id="dicho">You slide</span></h2></div>
+
+    <div id="toque" aria-hidden="true"></div>
+    <div class="capa zonas" id="zonas">
+      <h2>Every lug has a job</h2>
+      <div class="fila" role="group" aria-label="Zones of the sole">
+        <button class="pildora" aria-pressed="true">Toe</button><button class="pildora" aria-pressed="false">Braking</button><button class="pildora" aria-pressed="false">Plate</button><button class="pildora" aria-pressed="false">Heel</button>
+      </div>
+      <p aria-live="polite"></p>
+    </div>
+
+    <div id="teni" role="img" aria-label="Scarp Six trail running shoe, side view"></div>
+    <div class="rotulo"><h3>Upper</h3><p>Rain beads up and rolls off.</p></div>
+    <div class="rotulo"><h3>Foam</h3><p>Takes the hit on every rock step.</p></div>
+    <div class="rotulo"><h3>Plate</h3><p>Woven, so sharp stones stay outside.</p></div>
+    <div class="rotulo"><h3>Outsole</h3><p>6 mm chevrons, toe to heel.</p></div>
+
+    <canvas id="tejido" role="img" aria-label="Rain beading on the woven upper"></canvas>
+    <div class="capa seco" id="seco"><h2>Rain stays<br>outside</h2></div>
+
+    <div id="cielo"><canvas id="tormenta" role="img" aria-label="The Scarp Six landing in a puddle in heavy rain"></canvas><canvas id="lluvia" aria-hidden="true"></canvas></div>
+    <div class="capa clima" id="clima"><h2><span class="linea"><span>Bad weather</span></span><span class="linea"><span>is the good</span></span><span class="linea"><span>part</span></span></h2></div>
+
+    <canvas id="cortina" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<section class="salida" id="drop">
+  <h2 id="titulo-salida">Thursday 07:00</h2>
+  <div class="reloj" id="reloj" role="timer" aria-label="Time left until the drop">
+    <div><div class="cifra"></div><p>days</p></div>
+    <div><div class="cifra"></div><p>hours</p></div>
+    <div><div class="cifra"></div><p>minutes</p></div>
+    <div><div class="cifra"></div><p>seconds</p></div>
+  </div>
+  <form class="compra" id="compra">
+    <div class="vitrina"><p class="precio">$165</p><canvas id="vitrina" width="1536" height="760" role="img" aria-label="Scarp Six in the colour you picked"></canvas></div>
+    <div class="eleccion">
+      <fieldset class="muestras"><legend class="oculto">Shoe colour</legend>
+        <label style="--c:#ff4a1c"><input type="radio" name="color2" value="#ff4a1c" aria-label="Clay" checked><i></i></label>
+        <label style="--c:#7f9a2f"><input type="radio" name="color2" value="#7f9a2f" aria-label="Moss"><i></i></label>
+        <label style="--c:#6fb7d6"><input type="radio" name="color2" value="#6fb7d6" aria-label="Ice"><i></i></label>
+      </fieldset>
+      <fieldset class="tallas"><legend>US size</legend><div id="tallas"></div></fieldset>
+      <button class="pildora negra" id="boton"></button>
+      <p class="aviso" id="aviso" role="status"></p>
+    </div>
+  </form>
+</section>
+
+</main>
+<footer><span>Scarp</span><a href="#top">Back to top</a></footer>
+<a class="pildora negra" id="siempre" href="#drop">Pick a size, $165</a>
+
+<script>
+'use strict';
+/* ==== Ajustes =========================================================== */
+const FECHA_SALIDA = '';   // vacío = próximo jueves 07:00, hora local. Fecha fija: '2027-01-07T07:00:00-05:00'
+const URL_TIENDA   = '';   // enlace de compra que abre el botón cuando el zapato ya salió
+const TALLAS = {7:1,7.5:0,8:1,8.5:1,9:1,9.5:0,10:1,10.5:1,11:0,11.5:1,12:1,13:0}; // 1 = hay, 0 = agotada
+
+const IMG = { capa:'%%CAPA%%', espuma:'%%ESPUMA%%', placa:'%%PLACA%%', suela:'%%SUELA%%', tejido:'%%TEJIDO%%', tormenta:'%%IMPACTO%%' };
+
+const $ = id => document.getElementById(id);
+const quieto = matchMedia('(prefers-reduced-motion:reduce)');
+const lim = (v,a,b) => v<a?a:v>b?b:v;
+const suave = (a,b,v) => { v=lim((v-a)/(b-a),0,1); return v*v*(3-2*v); };
+const mez = (a,b,k) => a+(b-a)*k;
+const rgb = s => [1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+
+/* ==== La suela: un mapa de alturas en milímetros =========================
+   Unidades: 1000 de punta a talón, 400 de ancho. */
+%%PIEZAS%%
+// Alturas y materiales de la suela. R = base en mm, G = taco en mm, B = taco difuminado (oclusión)
+function campo(L){
+  const borde=6, e=L/1000, w=Math.ceil((400+2*borde)*e), h=Math.ceil((1000+2*borde)*e), N=w*h;
+  const mascara=dibuja=>{ const c=new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});
+    c.scale(e,e); c.translate(borde,borde); c.lineJoin='round'; c.lineWidth=5; dibuja(c);
+    const d=c.getImageData(0,0,w,h).data, m=new Float32Array(N); for(let i=0;i<N;i++) m[i]=d[i*4+3]/255; return m; };
+  const O=mascara(c=>{ contorno(c); c.fill(); });
+  const T=mascara(c=>{ for(const k of TACOS) chevron(c,k);
+    for(const y of [512,566,620,674]) for(const lado of [0,1]){ const x=bordes(y)[lado], s=lado?-1:1;   // tacos junto a la placa
+      c.beginPath(); c.moveTo(x-10*s,y-14); c.lineTo(x+37*s,y-22); c.lineTo(x+41*s,y+3); c.lineTo(x-10*s,y+20); c.closePath(); c.fill(); c.stroke(); }
+    c.globalCompositeOperation='destination-in'; contorno(c); c.fill();
+    c.globalCompositeOperation='destination-out'; contorno(c); c.lineWidth=18; c.stroke(); });
+  const ranuras=mascara(c=>{ c.lineWidth=4; for(const k of TACOS){ c.save(); c.translate(k.x,k.y); c.rotate(k.giro); c.scale(1,k.sentido);
+    for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*k.a*.2,-2); c.lineTo(s*k.a*.82,-2+k.a*.4); c.stroke(); } c.restore(); } });
+  const P=mascara(c=>{ ventana(c,62); c.lineWidth=18; c.fill(); c.stroke(); });
+  const D=distancia(O,w,h,v=>v>.5), F=distancia(O,w,h,v=>v<=.5); let dist=new Float32Array(N);
+  for(let i=0;i<N;i++) dist[i]=(O[i]>.5?D[i]-.5:.5-F[i])/e;
+  dist=difumina(dist,w,h,Math.max(1,1.6*e),1);
+  const Rs=difumina(ranuras,w,h,Math.max(1,1.1*e)), Ts=difumina(T,w,h,3*e), Ps=difumina(P,w,h,4*e), Tl=difumina(T,w,h,15*e), alt=new Float32Array(N*4), mat=new Uint8Array(N*4);
+  for(let j=0;j<h;j++){ const y=j/e-borde; for(let i=0;i<w;i++){ const q=j*w+i, x=i/e-borde, d=dist[q], taco=suave(.12,.88,Ts[q]), pl=Ps[q]; let r=0, dib=1, hilo=0, placa=0;
+      if(d<27){ const t=lim(d/27,0,1); r=-(1-t)*(1-t)*15+Math.cos(t*Math.PI*6)*suave(0,.12,t)*suave(1.02,.86,t); }        // costado moldeado con nervios
+      else if(pl>.02){ r+=2.4*suave(.02,.3,pl)-5.4*suave(.45,.75,pl);                                                  // marco y placa hundida
+        if(pl>.6){ placa=1; const s=11, u=(x+y)*.7071/s, v=(x-y)*.7071/s, iu=Math.floor(u), iv=Math.floor(v), f=(iu+iv)&3, arriba=f<2;  // sarga 2x2 a 45 grados
+          const tr=arriba?v-iv:u-iu, lar=arriba?f+u-iu:f-2+1-(v-iv);
+          r+=1.5*Math.sin(Math.PI*tr)*(.55+.45*Math.sin(Math.PI*lim(lar/2,0,1))); dib=(arriba?1.25:.72)*(1+.1*Math.sin(tr*31)); hilo=+(arriba?iv%5===0:iu%5===0); } }
+      const base=mez(r,Math.max(r,-6),taco), o=q*4;
+      alt[o]=base; alt[o+1]=taco*(6-1.9*Rs[q]*suave(.7,1,taco)-base); alt[o+2]=Tl[q]; alt[o+3]=1;
+      mat[o]=taco*255; mat[o+1]=placa*255; mat[o+2]=hilo*255; mat[o+3]=dib*127; } }
+  return {w,h,alt,mat,borde}; }
+
+/* ==== Motor 3D propio en WebGL2 (sin librerías) =========================
+   1 unidad de la escena = 1 px de pantalla en z = 0. */
+const lienzo=$('sola'), gl=lienzo.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+const VS=`#version 300 es
+precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec2 n;
+uniform sampler2D uAlt; uniform mat3 uR; uniform vec4 uPos; uniform vec2 uCuadro; uniform float uD,uTaco;
+out vec2 vP; out vec3 vN; out float vF; out float vH;
+float roca(float y){ float t=max(0.,1.-y/210.), k=max(0.,(y-870.)/130.); return -150.*t*t*t-110.*pow(k,2.5); }
+float rocaD(float y){ float t=max(0.,1.-y/210.), k=max(0.,(y-870.)/130.); return 150.*3.*t*t/210.-110.*2.5*pow(k,1.5)/130.; }
+void main(){ vec2 p=a.xy; float z; vec3 N; vF=a.w; vH=a.z;
+  if(a.w<.5){ vec4 h=textureLod(uAlt,(p+6.)/vec2(412.,1012.),0.); z=(h.r+h.g*uTaco)*3.45+roca(p.y); N=vec3(0.); }
+  else { float gr=mix(78.,138.,smoothstep(150.,820.,p.y)), b=sin(a.z*3.14159)*11.+cos(a.z*22.)*2.2*sin(a.z*3.14159); p+=n*b; z=-51.7-a.z*gr+roca(p.y)*mix(1.,.45,a.z);
+    float db=(cos(a.z*3.14159)*34.5-sin(a.z*22.)*48.4*sin(a.z*3.14159))/gr; N=normalize(vec3(n.x,-n.y,db)); }
+  vP=p; vN=N; if(a.w<.5) vN=vec3(0.,rocaD(p.y),1.);
+  vec3 m=uR*(vec3(p.x-200.,500.-p.y,z)*uPos.w)+uPos.xyz; float w=uD-m.z; gl_Position=vec4(m.xy*2.*uD/uCuadro,(w-uD)*.5*w/uD*.4,w); }`;
+const FS=`#version 300 es
+precision highp float; in vec2 vP; in vec3 vN; in float vF; in float vH; out vec4 o;
+uniform sampler2D uAlt,uMat; uniform mat3 uR; uniform vec3 uCol; uniform vec4 uZona; uniform float uTaco,uAlfa;
+float H(vec2 p){ vec4 h=texture(uAlt,(p+6.)/vec2(412.,1012.)); return (h.r+h.g*uTaco)*3.45; }
+void main(){ vec3 L=normalize(vec3(-.52,.62,.78)), V=vec3(0.,0.,1.), Hh=normalize(L+V), N, base; float esp=.13, pot=14., luz=1., ao=1.;
+  float zona=vP.y<254.?uZona.x:vP.y<489.?uZona.y:vP.y<708.?uZona.z:uZona.w; vec3 c=mix(vec3(.76,.76,.77),uCol,zona);
+  if(vF<.5){ float s=max(.72,max(length(dFdx(vP)),length(dFdy(vP)))*.6); float h=H(vP);
+    vec2 g=vec2(H(vP+vec2(s,0.))-H(vP-vec2(s,0.)),H(vP+vec2(0.,s))-H(vP-vec2(0.,s)))/(2.*s);
+    vec3 nm=normalize(vec3(-g.x,g.y-vN.y*-1.*-1.,1.)); N=normalize(uR*nm); vec3 lt=transpose(uR)*L;
+    vec4 t=texture(uAlt,(vP+6.)/vec2(412.,1012.)), m=texture(uMat,(vP+6.)/vec2(412.,1012.));
+    if(lt.z>.02){ vec2 d=normalize(vec2(lt.x,-lt.y)+1e-4); float sube=lt.z/max(length(lt.xy),.05), tapa=0.;
+      for(int i=1;i<=7;i++){ float q=float(i)*float(i)*.62+1.5; tapa=max(tapa,H(vP+d*q)-h-q*sube); } luz=1.-.72*clamp(tapa/9.,0.,1.); }
+    ao=clamp(1.-(t.b*6.*uTaco-(t.r+t.g*uTaco))*.075,.45,1.1);
+    base=c*mix(.82,1.04,m.r*uTaco); base=mix(base,mix(vec3(.245,.245,.26),c,m.b)*m.a*2.,m.g); esp=mix(esp,.2,m.g); pot=mix(14.,26.,m.g); }
+  else { N=normalize(uR*normalize(vN)); base=vH<.10?c*.86:vec3(.16,.16,.17); ao=.82+.18*cos(vH*22.); esp=.10; pot=10.; }
+  float nl=dot(N,L), dif=max(0.,nl*.86+.14), sp=pow(max(0.,dot(N,Hh)),pot)*esp, filo=pow(1.-max(0.,N.z),4.)*.10;
+  vec3 col=base*(.33*ao+.74*dif*luz)*(.55+.45*ao)+(sp*luz+filo*max(0.,nl+.3))*ao; o=vec4(col,1.)*uAlfa; }`;
+let U=null, tri=0, W=0, H=0, dp=1, colorV=rgb('#ff4a1c');
+let plano=null;   // respaldo sin WebGL: la suela en 2D, sin inclinación
+function armaMotor(){
+  const f=campo(Math.min(1400,innerWidth*dp<1000?1000:1400));
+  if(!gl){ plano=pintaPlano(f); return; }
+  const pr=gl.createProgram(); for(const [tipo,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){ const s=gl.createShader(tipo); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(pr,s); }
+  gl.linkProgram(pr); gl.useProgram(pr); U=Object.fromEntries(['uAlt','uMat','uR','uPos','uCuadro','uD','uTaco','uCol','uZona','uAlfa'].map(n=>[n,gl.getUniformLocation(pr,n)]));
+  // malla que sigue el contorno: filas de punta a talón, columnas de borde a borde
+  const nx=innerWidth<760?190:300, ny=innerWidth<760?500:800, v=[], idx=[];
+  for(let j=0;j<=ny;j++){ const y=lim(500-500*Math.cos(Math.PI*mez(j/ny,.5-Math.cos(Math.PI*j/ny)/2,0)*1),0,1000), k=j/ny, yy=lim(mez(y,k*1000,suave(0,.06,k)*suave(1,.94,k)),.02,999.98), [x0,x1]=bordes(yy);
+    for(let i=0;i<=nx;i++) v.push(mez(x0,x1,i/nx),yy,0,0,0,0); }
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const q=j*(nx+1)+i; idx.push(q,q+1,q+nx+1,q+1,q+nx+2,q+nx+1); }
+  // canto de espuma
+  const n=CONTORNO.length, an=14, b0=v.length/6; for(let i=0;i<=n;i++){ const p=CONTORNO[i%n], a=CONTORNO[(i+n-1)%n], c=CONTORNO[(i+1)%n]; let tx=c[0]-a[0], ty=c[1]-a[1]; const l=Math.hypot(tx,ty); tx/=l; ty/=l;
+    for(let k=0;k<=an;k++) v.push(p[0],p[1],k/an,1,ty,-tx); }
+  for(let i=0;i<n;i++) for(let k=0;k<an;k++){ const q=b0+i*(an+1)+k; idx.push(q,q+1,q+an+1,q+1,q+an+2,q+an+1); }
+  tri=idx.length; gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);
+  const textura=(u,i,fi,tipo,d)=>{ gl.activeTexture(gl.TEXTURE0+u); gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D,0,fi,f.w,f.h,0,gl.RGBA,tipo,d);
+    for(const [k,m] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,m); gl.uniform1i(i,u); };
+  textura(0,U.uAlt,gl.RGBA16F,gl.FLOAT,f.alt); textura(1,U.uMat,gl.RGBA8,gl.UNSIGNED_BYTE,f.mat); gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0); }
+
+const giro=(rx,ry,rz)=>{ const [a,b,c]=[rx,ry,rz].map(g=>g*Math.PI/180), A=Math.cos(a),B=Math.sin(a),C=Math.cos(b),D=Math.sin(b),E=Math.cos(c),F=Math.sin(c);
+  return [C*E,B*D*E+A*F,-A*D*E+B*F, -C*F,-B*D*F+A*E,A*D*F+B*E, D,-B*C,A*C]; };   // Rx·Ry·Rz por columnas
+let puestaVieja='';
+function pintaSola(p){ const firma=JSON.stringify([p,colorV,W,H]); if(firma===puestaVieja) return; puestaVieja=firma;
+  if(!gl){ const c=lienzo.getContext('2d'); c.setTransform(dp,0,0,dp,0,0); c.clearRect(0,0,W,H); if(p.alfa<=0) return; c.globalAlpha=p.alfa; c.translate(p.x,p.y); c.rotate(-p.rz*Math.PI/180); c.scale(p.L/1000,p.L/1000*Math.max(.02,Math.cos(p.rx*Math.PI/180))); c.drawImage(plano(),-206,-506,412,1012); c.globalAlpha=1; return; }
+  gl.viewport(0,0,lienzo.width,lienzo.height); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); if(p.alfa<=0) return;
+  gl.uniformMatrix3fv(U.uR,false,giro(p.rx,p.ry,p.rz)); gl.uniform4f(U.uPos,p.x-W/2,H/2-p.y,p.z||0,p.L/1000); gl.uniform2f(U.uCuadro,W,H); gl.uniform1f(U.uD,2.3*H);
+  gl.uniform1f(U.uTaco,p.taco); gl.uniform3f(U.uCol,...colorV.map(v=>v/255)); gl.uniform4f(U.uZona,...p.zona); gl.uniform1f(U.uAlfa,p.alfa); gl.drawElements(gl.TRIANGLES,tri,gl.UNSIGNED_INT,0); }
+// Respaldo: relieve pintado en canvas 2D con una luz fija
+function pintaPlano(f){ const {w,h,alt,mat}=f, c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'), im=x.createImageData(w,h), y=(i)=>alt[i*4]+alt[i*4+1]; let hecho='';
+  const luz=new Float32Array(w*h); for(let i=w+1;i<w*h-w-1;i++){ const gx=(y(i+1)-y(i-1))*2.4, gy=(y(i+w)-y(i-w))*2.4; luz[i]=.35+.75*Math.max(0,(gx*.5+gy*.6+.8)/Math.sqrt(1+gx*gx+gy*gy))*1.05; }
+  const forma=new OffscreenCanvas(w,h).getContext('2d'); forma.scale(w/412,h/1012); forma.translate(6,6); contorno(forma); forma.fill(); const O=forma.getImageData(0,0,w,h).data;
+  return ()=>{ if(hecho!==''+colorV){ hecho=''+colorV; for(let i=0;i<w*h;i++){ const o=i*4, pl=mat[o+1]>128&&mat[o+2]<128; for(let k=0;k<3;k++) im.data[o+k]=(pl?62*mat[o+3]/127:colorV[k])*luz[i]; im.data[o+3]=O[o+3]; } x.putImageData(im,0,0); } return c; }; }
+
+/* ==== Imágenes del zapato: el arcilla se cambia por el color elegido ====== */
+const CAJA={capa:%%BCAPA%%,espuma:%%BESPUMA%%,suela:%%BSUELA%%,placa:[24,700,1492,895]}, foto={}, orig={};
+function tine(c,color){ const o=orig[c.id||c.dataset.n], x=c.getContext('2d'), im=new ImageData(new Uint8ClampedArray(o.data),o.width,o.height), d=im.data;
+  if(color[0]!==255) for(let i=0;i<d.length;i+=4){ const r=d[i], g=d[i+1], b=d[i+2]; if(r<g+8||!d[i+3]) continue; const m=r, k=lim((r-Math.min(g,b))/r/.86,0,1), s=m/255, n=1-k; 
+      const gris=m*n; d[i]=gris+color[0]*s*k*1.04; d[i+1]=gris+color[1]*s*k*1.04; d[i+2]=gris+color[2]*s*k*1.04; }
+  x.putImageData(im,0,0); }
+const CAPAS=['suela','placa','espuma','capa'];
+async function cargaFotos(){ await Promise.all(Object.entries(IMG).map(async([n,src])=>{ const i=new Image(); i.src=src; await i.decode(); let c=$(n);
+    if(!c||CAPAS.includes(n)){ c=document.createElement('canvas'); c.dataset.n=n; }
+    c.width=i.naturalWidth; c.height=i.naturalHeight; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(i,0,0); orig[n]=x.getImageData(0,0,c.width,c.height); foto[n]=c; }));
+  const entero=document.createElement('canvas'); entero.width=1536; entero.height=1024; foto.entero=entero;
+  for(const n of CAPAS){ const c=foto[n], b=CAJA[n]; c.style.width=b[2]-b[0]+'px'; c.style.height=b[3]-b[1]+'px'; $('teni').append(c); } $('teni').append(entero); tineTodo(); }
+function tineTodo(){ if(!foto.entero) return; for(const n of CAPAS) tine(foto[n],colorV); const x=foto.entero.getContext('2d'); x.clearRect(0,0,1536,1024); for(const n of ['suela','espuma','capa']) x.drawImage(foto[n],CAJA[n][0],CAJA[n][1]);
+  const v=$('vitrina').getContext('2d'); v.clearRect(0,0,1536,760); v.drawImage(foto.entero,0,-125);
+  setTimeout(()=>{ tine(foto.tejido,colorV); setTimeout(()=>tine(foto.tormenta,colorV)); }); }
+let animaColor=0;
+document.addEventListener('change',e=>{ if(!/^color/.test(e.target.name)) return; const de=colorV, a=rgb(e.target.value), t0=performance.now(); cancelAnimationFrame(animaColor);
+  document.querySelectorAll(`.muestras input[value="${e.target.value}"]`).forEach(i=>i.checked=true);
+  const paso=t=>{ const k=quieto.matches?1:lim((t-t0)/300,0,1); colorV=de.map((v,i)=>mez(v,a[i],k)); dibuja(); if(k<1) animaColor=requestAnimationFrame(paso); else { colorV=a; tineTodo(); } }; animaColor=requestAnimationFrame(paso); });
+
+/* ==== Línea de tiempo: una unidad = una pantalla de scroll =============== */
+const Z0=3.0, ZP=.42, T={mm:1.05, crece:[1.45,2.15], acuesta:[2.4,2.95], zonas:Z0, rueda:[Z0+4*ZP,Z0+4*ZP+.65]};
+T.zapato=T.rueda[1]; T.abre=[T.zapato+.75,T.zapato+1.25]; T.cierra=[T.zapato+2.05,T.zapato+2.4]; T.entra=[T.cierra[1],T.cierra[1]+.9]; T.portal=[T.entra[1]+.6,T.entra[1]+1.35]; T.cortina=[T.portal[1]+1.0,T.portal[1]+1.7]; T.fin=T.cortina[1]+.6;
+document.querySelector('.peli').style.setProperty('--largo',T.fin.toFixed(3));
+$('lugs').style.top=T.crece[1]/(T.fin+1)*100+'%';
+const FRASES=['Lugs point forward here, so your toes bite when the trail tilts up.','Under the ball of the foot the lugs turn around and dig in when you lean back.','A woven plate bends with your foot and keeps sharp rock out of it.','Backward lugs land first, hold the slope and let go of the mud.'], CORTES=[0,.254,.489,.708,1];
+const EMB=[867,526], EMBT=[900,570], RAZON=2.93;     // el chevrón del zapato y el mismo chevrón en la foto del tejido
+const CHEVRON=[[767,466],[783,469],[887,523],[913,523],[1050,461],[1070,457],[1088,467],[1093,485],[1083,502],[920,612],[898,618],[877,610],[747,510],[738,492],[745,473]];
+let hueco={x:0,y:0,h:0}, ts=0, tm=-1, bucle=0;
+const letras=[...$('grip').querySelectorAll('svg')], rotulos=[...document.querySelectorAll('.rotulo')], zBot=[...$('zonas').querySelectorAll('button')], zTxt=$('zonas').querySelector('p'), lineas=[...$('clima').querySelectorAll('.linea>span')];
+let zona=-1, largoZ=0, altoZ=0;   // largo y altura de la suela acostada
+
+function mide(){ const e=$('escena'); W=e.clientWidth; H=e.clientHeight; dp=Math.min(devicePixelRatio||1,W<760?2:Math.sqrt(4.2e6/(W*H)));
+  lienzo.width=Math.round(W*dp); lienzo.height=Math.round(H*dp); const l=$('lluvia'); l.width=W; l.height=H; $('cortina').width=W; $('cortina').height=H;
+  letras.forEach(s=>s.style.transform=''); const r=$('hueco').getBoundingClientRect(), b=e.getBoundingClientRect(); hueco={x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,h:r.height}; puestaVieja='';
+  const ang=W<H, f=$('zonas').querySelector('.fila'), t=$('zonas').querySelector('h2'), arriba=t.offsetTop+t.offsetHeight, abajo=f.offsetTop; altoZ=(arriba+abajo)/2; largoZ=ang?Math.min(W*1.9,(abajo-arriba)/.42):Math.min(W-2*Math.min(32,Math.max(12,W*.017)),Math.max(400,(abajo-arriba)/.40)); $('zonas').style.setProperty('--la',(ang?W-2*t.offsetLeft:largoZ)+'px'); }
+const ver=(el,o,tr)=>{ el.style.visibility=o>.004?'visible':'hidden'; el.style.opacity=o; if(tr!==undefined) el.style.transform=tr; };
+const entre=(t,a,b,c,d)=>Math.min(suave(a,b,t),1-suave(c,d,t));
+
+// Poses de la suela. Entre dos poses se interpola con suavizado
+function poses(){ const ang=W<H, La=largoZ, k=kZapato(), pan=z=>ang?W/2-(((CORTES[z]+CORTES[z+1])/2)-.5)*La*.985*(z===0?.62:z===3?.62:1):W/2, yz=altoZ, L0=hueco.h*.975, m=Math.min(W,H*1.5);
+  const P=[[0,hueco.x,hueco.y,L0,0,0,0,1],[.12,hueco.x,hueco.y,L0,0,0,0,1],[.62,W*.5,H*.52,H*1.18,-24,34,-38,1],[T.mm,W*(ang?.62:.60),H*(ang?.80:.84),m*(ang?2.6:1.9),-64,0,-26,0],[T.crece[0],W*(ang?.36:.42),H*(ang?.80:.84),m*(ang?2.6:1.9),-64,0,-20,0],[T.crece[1],W*(ang?.36:.42),H*(ang?.79:.82),m*(ang?2.6:1.9),-60,0,-8,1],[T.acuesta[0],W*(ang?.38:.44),H*(ang?.78:.81),m*(ang?2.65:1.95),-58,0,-2,1]];
+  [0,1,2,3].forEach(z=>{ const a=T.zonas+z*ZP, i=[[9,-7],[-6,-3],[7,3],[-7,8]][z]; P.push([z?a+.13:T.acuesta[1],pan(z),yz,La*.985,i[0],i[1],90,1],[a+ZP-.10,pan(z),yz,La*.985,i[0]*-.3,i[1]*.4,90,1]); });
+  const s=zapato(T.zapato); P.push([T.rueda[1]-.12,s.x+(766.5-768)*k,s.y+(829-512)*k,1468*k,90,0,90,1]); return P; }
+function pose(t){ const P=poses(); let i=0; while(i<P.length-2&&t>P[i+1][0]) i++; const a=P[i], b=P[i+1], q=lim((t-a[0])/(b[0]-a[0]),0,1), k=i===4?q:q*q*(3-2*q), v=a.map((x,j)=>mez(x,b[j],k)); return {x:v[1],y:v[2],L:v[3],rx:v[4],ry:v[5],rz:v[6],taco:v[7],z:-v[3]*.17*suave(40,90,v[4])}; }
+
+const kZapato=()=>W<H?W*1.0/1536:Math.min(W*.74,H*1.12)/1536;
+// Centro del zapato en pantalla (px) y escala, sin contar el acercamiento
+function zapato(t){ const ang=W<H, k0=kZapato(), a=suave(...T.abre,t)*(1-suave(...T.cierra,t)), k1=ang?W*.80/1536:Math.min(H*.86/1290,W*.60/1536); return {k:mez(k0,k1,a),x:mez(W/2,ang?W*.5:W*.32,a),y:mez(H*(ang?.52:.55),H*.5,a),a}; }
+
+function dibuja(){ const t=tm; if(!W) return;
+  /* portada: las letras se abren y la suela se queda */
+  const s=suave(.06,.72,t); letras[0].style.transform=`translate(${-s*W*.62}px,${s*H*.10}px) rotate(${-s*14}deg)`; letras[1].style.transform=`translate(${-s*W*.30}px,${-s*H*1.15}px) rotate(${s*10}deg)`; letras[2].style.transform=`translate(${s*W*.62}px,${s*H*.22}px) rotate(${s*16}deg)`;
+  ver($('portada'),t<.8?1:0); ver($('franja'),1-suave(.03,.2,t));
+  /* suela en 3D */
+  const p=pose(t), zi=lim(Math.floor((t-T.zonas)/ZP),0,3), enZ=t>=T.acuesta[1]-.12&&t<T.rueda[0]; p.alfa=t<T.zapato+.02?1-suave(T.rueda[1]-.07,T.rueda[1],t):0;
+  p.zona=[0,1,2,3].map(i=>mez(1,i===zi?1:suave(0,.16,Math.abs(t-T.zonas-(i+.5)*ZP)-ZP/2)>=1?0:1-suave(0,.10,Math.max(0,T.zonas+i*ZP-t,t-T.zonas-(i+1)*ZP)),suave(T.acuesta[1]-.2,T.acuesta[1],t)*(1-suave(T.rueda[0],T.rueda[0]+.15,t))));
+  pintaSola(p); lienzo.style.visibility=p.alfa>0?'visible':'hidden';
+  /* 6 mm */
+  const n=lim((t-T.crece[0])/(T.crece[1]-T.crece[0]),0,1); $('num').textContent=Math.round(n*6); const d=n>.86?"You don't":'You slide'; if($('dicho').textContent!==d) $('dicho').textContent=d;
+  ver($('mm'),entre(t,.82,.98,T.acuesta[0]+.02,T.acuesta[0]+.2)); $('dicho').style.transform=`translateX(${n<.86&&!quieto.matches?(1-suave(T.mm-.1,T.crece[0],t))*9:0}vw)`;
+  /* zonas */
+  ver($('zonas'),entre(t,T.acuesta[1]-.22,T.acuesta[1],T.rueda[0]+.02,T.rueda[0]+.16)); $('toque').style.visibility=enZ?'visible':'hidden';
+  if(zi!==zona){ zona=zi; zBot.forEach((b,i)=>b.setAttribute('aria-pressed',i===zi)); zTxt.textContent=FRASES[zi]; zTxt.style.setProperty('--desde',W<760?0:CORTES[zi]); }
+  /* zapato completo */
+  const z=zapato(t), m=Math.max(W/1536,H/1024)*1.12, kf=m*RAZON, q=lim((t-T.entra[0])/(T.entra[1]-T.entra[0]),0,1), qe=q*q*(3-2*q);
+  const ex0=z.x+(EMB[0]-768)*z.k, ey0=z.y+(EMB[1]-512)*z.k, ex1=lim(W/2+(EMBT[0]-768)*m,W-(1536-EMBT[0])*m,EMBT[0]*m), exf=W<H?W/2:ex1, eyf=lim(H/2+(EMBT[1]-512)*m,H-(1024-EMBT[1])*m,EMBT[1]*m);
+  const k=z.k*Math.pow(kf/z.k,qe), av=(1/z.k-1/k)/(1/z.k-1/kf)||0, ex=mez(ex0,exf,av), ey=mez(ey0,eyf,av), hayZ=t>T.rueda[1]-.14&&t<T.entra[1]+.02;
+  if(foto.entero){ $('teni').style.visibility=hayZ?'visible':'hidden'; if(hayZ){ $('teni').style.transform=`translate(${ex-EMB[0]*k}px,${ey-EMB[1]*k}px) scale(${k})`;
+      const sube=suave(T.rueda[1]-.10,T.rueda[1]+.38,t), abierto=z.a>.0005; foto.entero.style.visibility=abierto?'hidden':'inherit'; foto.entero.style.opacity=suave(T.rueda[1]-.14,T.rueda[1]-.07,t); foto.entero.style.clipPath=sube<1?`polygon(0 100%,100% 100%,100% ${mez(56,8,sube)}%,50% ${mez(60,-8,sube)}%,0 ${mez(52,8,sube)}%)`:'none';
+      capasAbiertas(z,abierto); } }
+  const pasa=lim((t-T.rueda[0]-.1)/(T.abre[0]-T.rueda[0]-.1),0,1), nom=$('nombre'); ver(nom,entre(t,T.rueda[0]+.1,T.rueda[0]+.3,T.abre[0]-.05,T.abre[0]+.2),`translate(${mez(W*.55,W-nom.offsetWidth-W*.02,pasa)}px,-50%)`);
+  /* tejido: mismo chevrón, misma posición */
+  const tj=foto.tejido, po=lim((t-T.portal[0])/(T.portal[1]-T.portal[0]),0,1), g=Math.pow(46,po*po), kt=k/RAZON*(1+.05*suave(T.entra[1],T.portal[0],t))*g, aT=suave(.86,.97,q); if(tj){ ver(tj,t<T.portal[1]?aT:0,`translate(${ex-EMBT[0]*kt}px,${ey-EMBT[1]*kt}px) scale(${kt})`); }
+  ver($('seco'),entre(t,T.entra[1]-.02,T.entra[1]+.16,T.portal[0]-.02,T.portal[0]+.16),`translateY(${(1-suave(T.entra[1]-.02,T.entra[1]+.2,t))*40}px)`);
+  /* tormenta: se entra por el chevrón */
+  const hayC=t>T.portal[0]&&t<T.cortina[1]+.02, ci=$('cielo'); ver(ci,hayC?suave(0,.14,po):0); if(hayC&&foto.tormenta){ ci.style.clipPath=po<1?'polygon('+CHEVRON.map(([x,y])=>`${(ex+(x-EMBT[0])*kt).toFixed(1)}px ${(ey+(y-EMBT[1])*kt).toFixed(1)}px`)+')':'none';
+    const c=lim((t-T.portal[0])/(T.cortina[1]-T.portal[0]),0,1), ks=Math.max(W/1536,H/1024)*mez(1.32,1.03,1-(1-c)**2), sx=W<H?mez(-(1536*ks*.20),-(1536*ks-W)*.72,suave(.2,1,c)):(W-1536*ks)*.5; foto.tormenta.style.transform=`translate(${sx}px,${(H-1024*ks)*.6}px) scale(${ks})`; }
+  ver($('clima'),t<T.cortina[1]?suave(T.portal[1]-.16,T.portal[1]-.06,t):0); lineas.forEach((l,i)=>l.style.transform=`translateY(${(1-suave(T.portal[1]-.14+i*.09,T.portal[1]+.16+i*.09,t))*104}%)`);
+  llueve(hayC); cortina(lim((t-T.cortina[0])/(T.cortina[1]-T.cortina[0]),0,1));
+  /* botón fijo */
+  const b=$('siempre'); b.classList.toggle('ver',t>.75&&$('drop').getBoundingClientRect().top>H*.45); b.classList.toggle('negra',!(t>T.entra[0]+.6&&t<T.cortina[0]+.45)); }
+
+// Capas separadas: en ancho, rótulos a la derecha; en vertical, rótulo debajo de cada capa
+function capasAbiertas(z,abierto){ const ang=W<H, k=z.k, orden=['capa','espuma','placa','suela'], alto=n=>(CAJA[n][3]-CAJA[n][1])*(n==='placa'?.62:1)*k; let y=0; const pos=[];
+  if(ang){ const h=$('portada').offsetHeight, rot=62, tot=orden.reduce((s,n)=>s+alto(n),0)+4*rot; const aire=Math.max(4,Math.min(26,(h-84-tot-20)/3)); y=80; for(const n of orden){ pos.push(y); y+=alto(n)+rot+aire; } }
+  else { const a=[-235,-32,146,345]; orden.forEach((n,i)=>pos.push(z.y+(CAJA[n][1]-512+a[i])*k)); }
+  orden.forEach((n,i)=>{ const c=foto[n], b=CAJA[n], nat=z.y+(b[1]-512)*k, dy=(pos[i]-nat)/k*z.a; c.style.visibility=abierto?'inherit':'hidden'; c.style.opacity=n==='placa'?suave(.12,.5,z.a):1; c.style.transform=`translate(${b[0]}px,${b[1]+dy}px)`+(n==='placa'?` scaleY(.62)`:'');
+    const r=rotulos[i], o=suave(.55+i*.08,.76+i*.08,z.a), yy=ang?pos[i]+alto(n)+4:nat+dy*k+alto(n)*(n==='capa'?.62:n==='suela'?.8:.5)-rotulos[0].offsetHeight/2; ver(r,o,`translate(${ang?Math.max(12,W*.017):W*.655+(1-o)*60}px,${yy}px)`); }); }
+
+// Lluvia: solo corre mientras la tormenta está en pantalla
+const gotas=Array.from({length:130},(_,i)=>({x:(i*.6180339)%1,y:(i*.7548776)%1,z:.35+.65*((i*.5698402)%1)})); let lloviendo=false, tl=0;
+function llueve(si){ if(si===lloviendo) return; lloviendo=si; if(si) requestAnimationFrame(llovizna); }
+function llovizna(ms){ if(!lloviendo) return; const c=$('lluvia').getContext('2d'), dt=Math.min(50,ms-tl)/1000; tl=ms; c.clearRect(0,0,W,H); c.strokeStyle='#fff'; c.lineCap='round';
+  for(const g of gotas){ if(!quieto.matches){ g.y+=dt*2.3*g.z; g.x-=dt*.30*g.z; if(g.y>1.1){ g.y=-.1; g.x=(g.x+.37)%1; } if(g.x<-.05) g.x+=1.1; } c.globalAlpha=.10+.30*g.z*g.z; c.lineWidth=.6+1.3*g.z; const l=H*.075*g.z; c.beginPath(); c.moveTo(g.x*W,g.y*H); c.lineTo(g.x*W-l*.13,g.y*H+l); c.stroke(); }
+  if(!quieto.matches) requestAnimationFrame(llovizna); }
+
+// Cortina: filas de tacos que crecen hasta tapar la pantalla
+let cortinaVieja=-1;
+function cortina(p){ const v=$('cortina'); v.style.visibility=p>0?'visible':'hidden'; if(p===cortinaVieja) return; cortinaVieja=p; const c=v.getContext('2d'); c.clearRect(0,0,W,H); if(p<=0) return; c.fillStyle='#f5f5f5'; if(p>=1){ c.fillRect(0,0,W,H); return; }
+  const n=W<760?4:8, a=W/n, f=a*.46, pico=a*.34, filas=Math.ceil((H+pico)/f)+1;
+  for(let r=-1;r<filas;r++){ const q=suave(0,.42,p-.56*r/filas); if(q<=0) continue; const g=a*.5*(1-q)*.8, th=(f+pico)*q*1.04, y=H-r*f, mv=r%2?a/2:0;
+    for(let i=-1;i<=n;i++){ const x0=i*a+mv+g-.5, x1=(i+1)*a+mv-g+.5, m=(x0+x1)/2, y0=y+f*(1-q)*-.5, s=(x1-x0)/a; c.beginPath(); c.moveTo(x0,y0+pico*s*.5); c.lineTo(m,y0-pico*s*.5); c.lineTo(x1,y0+pico*s*.5); c.lineTo(x1,y0+pico*s*.5-th); c.lineTo(m,y0-pico*s*.5-th); c.lineTo(x0,y0+pico*s*.5-th); c.closePath(); c.fill(); } } }
+
+// Con movimiento reducido la película salta entre cuadros fijos, sin recorrido
+const CUADROS=[[0,0],[.5,T.mm+.2],[T.crece[0]+.3,T.crece[1]+.1],[T.acuesta[1]-.2,T.zonas+.15],[T.zonas+ZP,T.zonas+ZP*1.5],[T.zonas+2*ZP,T.zonas+ZP*2.5],[T.zonas+3*ZP,T.zonas+ZP*3.5],[T.rueda[0]+.1,T.zapato+.6],[T.abre[0]+.1,T.abre[1]+.3],[T.cierra[1],T.entra[1]+.3],[T.portal[0]+.2,T.portal[1]+.5],[T.cortina[0]+.2,T.cortina[1]]];
+const leeScroll=()=>{ const t=lim(-document.querySelector('.peli').getBoundingClientRect().top/H,0,T.fin); return quieto.matches?CUADROS.filter(c=>t>=c[0]).pop()[1]:t; };
+function gira(){ ts=leeScroll(); const d=ts-tm; if(quieto.matches||Math.abs(d)<.0006||Math.abs(d)>3) tm=ts; else tm+=d*.16; dibuja(); bucle=Math.abs(ts-tm)>0?requestAnimationFrame(gira):0; }
+const despierta=()=>{ if(!bucle) bucle=requestAnimationFrame(gira); };
+addEventListener('scroll',despierta,{passive:true});
+let ancho=0; addEventListener('resize',()=>{ if(innerWidth===ancho&&W<760) return; ancho=innerWidth; mide(); tm=leeScroll(); dibuja(); }); quieto.addEventListener('change',despierta);
+
+// Ir a un punto de la película
+const irA=t=>scrollTo({top:document.querySelector('.peli').offsetTop+t*H,behavior:quieto.matches?'auto':'smooth'});
+zBot.forEach((b,i)=>b.addEventListener('click',()=>irA(T.zonas+(i+.5)*ZP)));
+$('toque').addEventListener('click',e=>{ const p=pose(tm), u=(e.clientX-p.x)/p.L+.5; if(Math.abs(e.clientY-p.y)<p.L*.2&&u>0&&u<1) irA(T.zonas+(CORTES.findIndex((c,i)=>u<CORTES[i+1])+.5)*ZP); });
+document.querySelectorAll('a[href="#drop"]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); $('drop').scrollIntoView({behavior:'auto'}); $('titulo-salida').tabIndex=-1; $('titulo-salida').focus({preventScroll:true}); }));
+document.querySelector('a[href="#lugs"]').addEventListener('click',e=>{ e.preventDefault(); irA(T.crece[1]+.1); });
+
+/* ==== Compra: cuenta atrás, tallas y botón =============================== */
+// Próximo jueves 07:00 hora local. El mismo jueves, después de las 07:00, ya está a la venta
+function proximaSalida(ahora,fija){ if(fija) return new Date(fija); const d=new Date(ahora); d.setHours(7,0,0,0); d.setDate(d.getDate()+(4-d.getDay()+7)%7); return d; }
+const SALIDA=proximaSalida(new Date(),FECHA_SALIDA), cifras=[...document.querySelectorAll('.cifra')], boton=$('boton');
+let talla=null, vendiendo=false;
+function rotula(){ boton.textContent=vendiendo?(talla?`Buy size ${talla}`:'Pick a size to buy'):(talla?`Remind me in size ${talla}`:'Remind me on Thursday'); }
+function digito(b,n){ if(b.dataset.n===n) return; const viejo=b.lastElementChild, i=document.createElement('i'); i.textContent=n; b.append(i); b.dataset.n=n; if(!viejo) return; if(quieto.matches){ viejo.remove(); return; }
+  const o={duration:420,easing:'cubic-bezier(.2,.9,.25,1)'}; i.animate([{transform:'translateY(100%)'},{transform:'none'}],o); viejo.animate([{transform:'none'},{transform:'translateY(-100%)'}],{...o,fill:'forwards'}).onfinish=()=>viejo.remove(); }
+cifras.forEach(c=>c.append(document.createElement('b'),document.createElement('b')));
+function tic(){ const f=Math.max(0,Math.ceil((SALIDA-Date.now())/1000)), v=[f/86400,f/3600%24,f/60%60,f%60].map(Math.floor);
+  cifras.forEach((c,i)=>[...String(v[i]).padStart(2,'0')].forEach((n,j)=>digito(c.children[j],n)));
+  if(!f&&!vendiendo){ vendiendo=true; $('titulo-salida').textContent='On sale now'; $('cuando').textContent='On sale now, $165.'; $('reloj').style.display='none'; $('titulo-salida').style.marginBottom='40px'; rotula(); }
+  if(f) setTimeout(tic,1000-Date.now()%1000+5); }
+$('tallas').innerHTML=Object.entries(TALLAS).sort((a,b)=>a[0]-b[0]).map(([t,hay])=>`<label><input type="radio" name="talla" value="${t}" ${hay?'':'disabled'}><span>${t}${hay?'':'<em class="oculto"> sold out</em>'}</span></label>`).join('');
+$('tallas').addEventListener('change',e=>{ talla=e.target.value; $('aviso').textContent=''; rotula(); });
+$('compra').addEventListener('submit',e=>{ e.preventDefault();
+  if(vendiendo){ if(!talla) $('aviso').textContent='Pick your size first.'; else if(URL_TIENDA) location.href=URL_TIENDA+(URL_TIENDA.includes('?')?'&':'?')+'size='+talla; else $('aviso').textContent='The shop link is missing. Set URL_TIENDA in the code.'; return; }
+  const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''), ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Scarp//Scarp Six//EN','BEGIN:VEVENT','UID:scarp-six@scarp','DTSTAMP:'+z(new Date()),'DTSTART:'+z(SALIDA),'DTEND:'+z(new Date(+SALIDA+9e5)),
+    'SUMMARY:Scarp Six goes on sale'+(talla?' (your size: '+talla+')':''),'DESCRIPTION:$165','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Scarp Six','TRIGGER:-PT10M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='scarp-six.ics'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4e3);
+  $('aviso').textContent='Calendar file saved. Open it to set the reminder.'; });
+rotula(); tic();
+
+/* ==== Arranque ============================================================ */
+ancho=innerWidth; mide(); armaMotor(); tm=leeScroll(); dibuja();
+lienzo.addEventListener('webglcontextlost',e=>e.preventDefault()); lienzo.addEventListener('webglcontextrestored',()=>{ armaMotor(); puestaVieja=''; dibuja(); });
+cargaFotos().then(dibuja); document.fonts.ready.then(()=>{ mide(); dibuja(); });
+</script>
+</body>
+</html>
