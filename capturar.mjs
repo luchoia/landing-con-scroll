@@ -50,7 +50,8 @@ async function revisa(nombre, width, height, mobile) {
   await pide("Page.navigate", { url });
   await cuando(async () => { if (!(await corre("document.readyState==='complete'&&typeof tm==='number'&&tm>=0"))) throw 0; });
   await espera(500);
-  const momentos = await corre("CUADROS.map(c=>c[1])"); // cada escena de la línea de tiempo
+  // cada escena de la línea de tiempo, más el portal y la cortina a medio camino
+  const momentos = await corre("[...CUADROS.map(c=>c[1]),...(typeof T==='object'&&T.portal&&T.cortina?[T.portal,T.cortina].map(([a,b])=>a+(b-a)*.6):[])].sort((a,b)=>a-b)");
   for (const [i, t] of [...momentos, "compra"].entries()) {
     // tm es el punto de la línea de tiempo: se pone directo, sin esperar la inercia
     await corre(t === "compra" ? "scrollTo({top:document.body.scrollHeight,behavior:'instant'})" : `scrollTo({top:${t}*H,behavior:'instant'});tm=${t};dibuja()`);

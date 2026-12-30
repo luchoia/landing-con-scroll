@@ -41,5 +41,8 @@ for i, c in enumerate(cajas, 1):
     capa.save(carpeta / f"capa-{i}.webp", quality=84, method=6)
     salida.append({"imagen": f"capa-{i}.webp", "titulo": "", "texto": "", "x": round((c[0] - izq) * u), "y": round(y), "ancho": round((c[2] - c[0]) * u)})
     y += (c[3] - c[1]) * u * 0.62  # cerrado, cada capa tapa parte de la de abajo: ajusta "y" mirando la página
+sobran = sorted(f.name for f in carpeta.glob("capa-*.webp") if f.name not in {c["imagen"] for c in salida})
+if sobran:
+    print("De un producto anterior, ya no se usan:", ", ".join(sobran))
 print(f"{len(cajas)} capas. Pega esto en producto.json y ajusta la \"y\" de cada una:")
 print(json.dumps(salida, ensure_ascii=False, indent=2))

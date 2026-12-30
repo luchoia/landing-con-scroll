@@ -43,7 +43,7 @@ input,button{font:inherit;color:inherit}
 #momento img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
 #momento canvas{position:absolute;inset:0;width:100%;height:100%}
 #momento h2{position:absolute;left:var(--margen);top:var(--margen);font-size:min(12vw,23vh)}
-#momento h2 span{display:block;overflow:hidden;padding-top:.05em}
+#momento h2 span{display:block;white-space:nowrap;overflow:hidden;padding-top:.05em}
 #momento h2 i{display:block;font-style:normal}
 #cortina{inset:0;width:100%;height:100%;pointer-events:none}
 #siempre{position:fixed;z-index:5;top:var(--margen);right:var(--margen);visibility:hidden;opacity:0;transform:translateY(-90px);transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .2s,visibility 0s .45s}
@@ -147,7 +147,7 @@ function mide(){ W=$('escena').clientWidth; H=$('escena').clientHeight; for(cons
   cabe($('momento').querySelector('h2'),lineas.map((l,i)=>[l,P.momento.titular[i]]),W<H?W*.19:Math.min(W*.12,H*.23));
   capas.forEach(c=>{ c.alto=c.ancho*c.im.naturalHeight/c.im.naturalWidth; c.im.style.width=c.ancho+'px'; });
   altoU=Math.max(...capas.map(c=>c.y+c.alto));
-  const v=$('vitrina'), k=v.clientWidth/1000; v.style.height=altoU*k+'px'; v.replaceChildren(...capas.map((c,i)=>{ const im=c.im.cloneNode(); im.style.cssText=`left:${c.x*k}px;top:${c.y*k}px;width:${c.ancho*k}px;z-index:${capas.length-i}`; return im; })); }
+  const v=$('vitrina'), k=Math.min(v.clientWidth/1000,v.parentElement.clientHeight*.7/altoU), dx=(v.clientWidth-1000*k)/2; v.style.height=altoU*k+'px'; v.replaceChildren(...capas.map((c,i)=>{ const im=c.im.cloneNode(); im.style.cssText=`left:${dx+c.x*k}px;top:${c.y*k}px;width:${c.ancho*k}px;z-index:${capas.length-i}`; return im; })); }
 
 function dibuja(){ const t=tm, ang=W<H; if(!W) return;
   /* portada: cada letra sale por su lado */
@@ -169,7 +169,7 @@ function dibuja(){ const t=tm, ang=W<H; if(!W) return;
     y+=h+gap+(c.r?rot:0); });
   /* portal: se entra al momento por una forma */
   const m=$('momento'), hay=t>T.portal[0]&&t<T.cortina[1]+.02, R=Math.hypot(W,H)*.9*po*po*po+Math.min(W,H)*.35*po*(P.forma==='chevron'?1.2:1); ver(m,hay?1:0);
-  if(hay){ const kk=P.forma==='chevron'?1+po*po*3:1; m.style.clipPath=po<1?'polygon('+forma.map(([a,b])=>`${(cx+a*R*kk).toFixed(1)}px ${(cy+b*R*kk).toFixed(1)}px`)+')':'none'; $('foto').style.transform=`scale(${mez(1.3,1.02,suave(T.portal[0],T.cortina[1],t))})`; }
+  if(hay){ const kk=P.forma==='chevron'?1+po*po*3:1; m.style.clipPath=po>=1?'none':P.forma==='circulo'?`circle(${R}px at ${cx}px ${cy}px)`:'polygon('+forma.map(([a,b])=>`${(cx+a*R*kk).toFixed(1)}px ${(cy+b*R*kk).toFixed(1)}px`)+')'; $('foto').style.transform=`scale(${mez(1.3,1.02,suave(T.portal[0],T.cortina[1],t))})`; }
   lineas.forEach((l,i)=>l.style.transform=`translateY(${(1-suave(T.portal[1]-.1+i*.09,T.portal[1]+.2+i*.09,t))*106}%)`);
   sopla(hay); cortina(lim((t-T.cortina[0])/(T.cortina[1]-T.cortina[0])));
   $('siempre').classList.toggle('clara',t>T.portal[1]-.15&&t<T.cortina[0]+.5); $('siempre').classList.toggle('ver',t>.75&&$('compra').getBoundingClientRect().top>H*.45); }
